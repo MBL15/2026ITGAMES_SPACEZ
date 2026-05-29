@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#004035" />
+  <meta name="description" content="Панель мониторинга TrueConf Server — ИнфраЛинк · SpaceZ" />
+  <title>TrueConf Admin — ИнфраЛинк</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <div class="logo" aria-hidden="true">SZ</div>
+        <div>
+          <h1 class="header__title">TrueConf Admin</h1>
+          <p class="header__subtitle" id="server-name">Загрузка…</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <button type="button" class="btn btn--ghost" id="btn-refresh" title="Обновить">↻</button>
+        <button type="button" class="btn btn--ghost" id="btn-settings" title="Настройки">⚙</button>
+      </div>
+    </header>
+
+    <section class="status-bar" id="status-bar" aria-live="polite">
+      <span class="status-bar__dot"></span>
+      <span id="status-text">Подключение…</span>
+    </section>
+
+    <main class="main">
+      <section class="metrics" id="metrics">
+        <article class="metric-card">
+          <p class="metric-card__label">ПРО-лицензии</p>
+          <p class="metric-card__value" id="metric-pro">—</p>
+          <p class="metric-card__hint">занято сейчас</p>
+        </article>
+        <article class="metric-card metric-card--accent">
+          <p class="metric-card__label">Групповые ВКС</p>
+          <p class="metric-card__value" id="metric-group">—</p>
+          <p class="metric-card__hint">активно</p>
+        </article>
+        <article class="metric-card">
+          <p class="metric-card__label">Всего запущено</p>
+          <p class="metric-card__value" id="metric-running">—</p>
+          <p class="metric-card__hint">конференций</p>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel__row">
+          <div>
+            <h2 class="panel__title">Почасовые отчёты в мессенджер</h2>
+            <p class="panel__desc" id="report-window">—</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-reports" />
+            <span class="toggle__slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tabs__btn tabs__btn--active" data-tab="upcoming" role="tab">24 часа</button>
+        <button class="tabs__btn" data-tab="running" role="tab">Сейчас</button>
+        <button class="tabs__btn" data-tab="scheduled" role="tab">Календарь</button>
+      </nav>
+
+      <section class="conferences" id="conferences-list" aria-live="polite">
+        <p class="empty">Загрузка конференций…</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Обновлено: <time id="updated-at">—</time></p>
+      <p class="footer__muted">Те же данные, что и у бота в мессенджере</p>
+      <p class="footer__spacez">Создано командой <strong>SpaceZ</strong></p>
+    </footer>
+  </div>
+
+  <dialog class="modal" id="settings-modal">
+    <form method="dialog" class="modal__content">
+      <h2 class="modal__title">Настройки</h2>
+      <label class="field">
+        <span class="field__label">Токен API (WEB_DASHBOARD_TOKEN)</span>
+        <input type="password" id="input-token" class="field__input" placeholder="Оставьте пустым, если не задан на сервере" autocomplete="off" />
+      </label>
+      <label class="field field--checkbox">
+        <input type="checkbox" id="input-autorefresh" checked />
+        <span>Автообновление каждые 10 с</span>
+      </label>
+      <div class="modal__actions">
+        <button type="submit" class="btn btn--primary">Сохранить</button>
+        <button type="button" class="btn btn--ghost" id="btn-close-settings">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
