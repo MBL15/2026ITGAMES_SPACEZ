@@ -8,7 +8,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(_PROJECT_ROOT / ".env")
 
 MOSCOW_TZ = "Europe/Moscow"
 REPORT_HOUR_START = 9
@@ -21,6 +22,8 @@ class Settings:
     https: bool
     verify_ssl: bool
     api_token: str
+    oauth_client_id: str
+    oauth_client_secret: str
     bot_login: str
     bot_password: str
     admin_login: str
@@ -54,6 +57,8 @@ def load_settings() -> Settings:
         https=os.getenv("TRUECONF_HTTPS", "true").lower() in ("1", "true", "yes"),
         verify_ssl=os.getenv("TRUECONF_VERIFY_SSL", "false").lower() in ("1", "true", "yes"),
         api_token=os.getenv("TRUECONF_API_TOKEN", "").strip(),
+        oauth_client_id=os.getenv("TRUECONF_OAUTH_CLIENT_ID", "").strip(),
+        oauth_client_secret=os.getenv("TRUECONF_OAUTH_CLIENT_SECRET", "").strip(),
         bot_login=os.getenv("TRUECONF_BOT_LOGIN", "").strip(),
         bot_password=os.getenv("TRUECONF_BOT_PASSWORD", "").strip(),
         admin_login=os.getenv("TRUECONF_ADMIN_LOGIN", "").strip(),
@@ -63,3 +68,10 @@ def load_settings() -> Settings:
         web_port=int(os.getenv("WEB_PORT", "8080")),
         dashboard_token=os.getenv("WEB_DASHBOARD_TOKEN", "").strip(),
     )
+
+
+def load_prepared_settings(*, verify_bot: bool = True) -> Settings:
+    """Load .env and validate / resolve credentials (use at process startup)."""
+    from bot.credentials import prepare_settings
+
+    return prepare_settings(load_settings(), verify_bot=verify_bot)

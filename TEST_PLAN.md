@@ -7,7 +7,7 @@
 | # | Шаг | Ожидание |
 |---|-----|----------|
 | 0.1 | Python 3.10+ (`py -3.12 --version`) | Версия отображается |
-| 0.2 | `cd D:\TrueConfProject`, venv, `pip install -r requirements.txt` | Без ошибок |
+| 0.2 | `cd` в корень проекта, `install.bat` или venv + `pip install -r requirements.txt` | Без ошибок |
 | 0.3 | Файл `.env` заполнен (сервер, токен API, бот, админ) | — |
 | 0.4 | `py -3.12 scripts\check_api.py` | PRO и групповые ВКС (числа) |
 | 0.5 | `py -3.12 -m pytest tests/ -q` | Все тесты зелёные |
@@ -75,9 +75,9 @@
 ## 3. Автотесты (локально)
 
 ```powershell
-cd D:\TrueConfProject
-.\.venv\Scripts\activate
-py -3.12 -m pytest tests/ -v
+# из корня проекта (любой путь)
+.\install.bat
+.\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
 Покрытие:

@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from bot.config import load_settings
+from bot.config import load_prepared_settings
 from bot.container import ApplicationContainer
 
 logger = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ def _check_dashboard_token(
 async def lifespan(app: FastAPI):
     global _container
     if _container is None:
-        _container = ApplicationContainer(load_settings())
+        _container = ApplicationContainer(load_prepared_settings(verify_bot=False))
     logger.info(
         "Web dashboard ready | server=%s | http://%s:%s",
         _container.settings.server,

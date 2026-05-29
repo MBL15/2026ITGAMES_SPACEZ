@@ -16,6 +16,8 @@ def api():
         https=True,
         verify_ssl=False,
         api_token="token",
+        oauth_client_id="",
+        oauth_client_secret="",
         bot_login="bot@test",
         bot_password="secret",
         admin_login="admin@test",

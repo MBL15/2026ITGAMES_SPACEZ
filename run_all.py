@@ -8,8 +8,9 @@ import uvicorn
 
 from bot.app import BotApplication
 from bot.logging_setup import setup_logging
-from bot.config import load_settings
+from bot.config import load_prepared_settings
 from bot.container import ApplicationContainer
+from bot.credentials import CredentialsError
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,11 @@ async def _run_bot(container: ApplicationContainer) -> None:
 
 def main() -> None:
     setup_logging()
-    settings = load_settings()
+    try:
+        settings = load_prepared_settings(verify_bot=True)
+    except (CredentialsError, ValueError) as exc:
+        logger.error("%s", exc)
+        raise SystemExit(1) from exc
     container = ApplicationContainer(settings)
 
     # Share one container between web and bot (same state in memory)

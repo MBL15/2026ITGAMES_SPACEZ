@@ -7,9 +7,12 @@ import logging
 import sys
 
 from trueconf import Bot, Dispatcher
+from trueconf.exceptions import InvalidGrantError
 
-from bot.config import load_settings
+from bot.config import load_prepared_settings
 from bot.container import ApplicationContainer
+from bot.credentials import CredentialsError
+from bot.paths import python_cmd
 from bot.logging_setup import setup_logging
 from bot.handlers.commands import create_command_router
 from bot.services.messenger import AdminMessenger
@@ -26,7 +29,6 @@ class BotApplication:
         self._scheduler: SchedulerService | None = None
 
     async def run(self) -> None:
-        self._validate_settings()
         settings = self.container.settings
         state = self.container.state
 
@@ -90,24 +92,21 @@ class BotApplication:
                 self._scheduler.stop()
             await self.container.close()
 
-    def _validate_settings(self) -> None:
-        s = self.container.settings
-        if not s.api_token:
-            raise ValueError("TRUECONF_API_TOKEN is required")
-        if not s.bot_login or not s.bot_password:
-            raise ValueError("TRUECONF_BOT_LOGIN and TRUECONF_BOT_PASSWORD are required")
-        if not s.admin_login:
-            raise ValueError("TRUECONF_ADMIN_LOGIN is required")
-
-
 def main() -> None:
     setup_logging()
     try:
-        asyncio.run(BotApplication().run())
+        settings = load_prepared_settings(verify_bot=True)
+        asyncio.run(BotApplication(ApplicationContainer(settings)).run())
     except KeyboardInterrupt:
         logger.info("Stopped by user")
-    except ValueError as exc:
+    except (CredentialsError, ValueError) as exc:
         logger.error("%s", exc)
+        sys.exit(1)
+    except InvalidGrantError:
+        logger.error(
+            "Неверный TRUECONF_BOT_LOGIN или TRUECONF_BOT_PASSWORD. "
+            f"Запустите: {python_cmd('scripts/setup_env.py')}"
+        )
         sys.exit(1)
 
 
